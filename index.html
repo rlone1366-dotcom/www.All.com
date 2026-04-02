@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+<style>
+body {
+  margin: 0;
+  background: black;
+  color: #00ff00;
+  font-family: monospace;
+  overflow: hidden;
+}
+
+/* Background */
+#bg {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  opacity: 0.05;
+  white-space: pre;
+}
+
+/* Terminal box */
+#box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 85%;
+  height: 75%;
+  border: 1px solid #00ff00;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+/* Login */
+#login {
+  text-align: center;
+  margin-top: 20%;
+}
+
+input {
+  background: black;
+  border: 1px solid #00ff00;
+  color: #00ff00;
+  padding: 8px;
+  margin: 5px;
+}
+
+button {
+  background: #00ff00;
+  border: none;
+  padding: 8px;
+  cursor: pointer;
+}
+
+/* Cursor */
+.cursor {
+  display: inline-block;
+  width: 8px;
+  background: #00ff00;
+  animation: blink 1s infinite;
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+</style>
+</head>
+
+<body>
+
+<div id="bg"></div>
+
+<div id="box">
+  <div id="login">
+    <p>Enter Email</p>
+    <input id="email">
+    <button onclick="start()">Continue</button>
+  </div>
+</div>
+
+<script>
+
+// Zoom block
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+
+// 📳 Vibration function
+function vibrate(pattern) {
+  if (navigator.vibrate) {
+    navigator.vibrate(pattern);
+  }
+}
+
+// Background |||||
+function bgEffect() {
+  let txt = "";
+  for (let i = 0; i < 60; i++) {
+    txt += "| | | | | | | | | | | | | | |\\n";
+  }
+  document.getElementById("bg").innerText = txt;
+}
+setInterval(bgEffect, 300);
+
+// Typing effect
+function typeLine(text, callback) {
+  let box = document.getElementById("box");
+  let p = document.createElement("p");
+  box.appendChild(p);
+
+  let cursor = document.createElement("span");
+  cursor.className = "cursor";
+  p.appendChild(cursor);
+
+  let i = 0;
+
+  function type() {
+    if (i < text.length) {
+      p.insertBefore(document.createTextNode(text[i]), cursor);
+      i++;
+      setTimeout(type, 30);
+    } else {
+      if (callback) callback();
+    }
+  }
+  type();
+}
+
+// Random text
+function randomText() {
+  let chars = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let len = Math.floor(Math.random()*60)+10;
+  let txt = "";
+  for (let i = 0; i < len; i++) {
+    txt += chars[Math.floor(Math.random()*chars.length)];
+  }
+  return txt;
+}
+
+// Start system
+function start() {
+  vibrate([200,100,200]); // start vibration
+
+  let email = document.getElementById("email").value;
+  let box = document.getElementById("box");
+
+  box.innerHTML = "";
+
+  typeLine("Initializing system...", () => {
+    typeLine("Connecting: " + email, () => {
+      vibrate([300]); // access vibration
+      typeLine("Access granted.", () => {
+        run();
+      });
+    });
+  });
+}
+
+// Infinite lines
+function run() {
+  let box = document.getElementById("box");
+
+  // light vibration loop
+  setInterval(() => {
+    vibrate([50]);
+  }, 2000);
+
+  setInterval(() => {
+    let p = document.createElement("p");
+    p.innerText = randomText();
+
+    box.appendChild(p);
+    box.scrollTop = box.scrollHeight;
+
+    if (box.children.length > 200) {
+      box.removeChild(box.children[0]);
+    }
+
+  }, 40);
+}
+
+</script>
+
+</body>
+  </html>
